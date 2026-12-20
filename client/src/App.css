@@ -1,4 +1,4 @@
-.site-shell { min-height: 100%; overflow: hidden; }
+.site-shell { min-height: 100vh; overflow: hidden; }
 .ui-icon { width: 1.12em; height: 1.12em; flex: 0 0 auto; vertical-align: middle; stroke-width: 1.8; }
 
 .top-note { min-height: 34px; padding: 7px 5.6%; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--navy-deep); color: #fff2f8; font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }

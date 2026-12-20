@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import Bend from "../components/Bend";
 import CollectionCard from "../components/CollectionCard";
 import {
   ArrowRightIcon,
@@ -110,23 +111,41 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="chocolate-gallery-section">
-        <div className="chocolate-gallery-heading section-wrap" data-reveal>
-          <div>
-            <p className="eyebrow">A CLOSER LOOK AT OUR SWEETS</p>
-            <h2>Little works<br /><em>of sweet art.</em></h2>
+      <Bend
+        className="bend-section"
+        direction="in"
+        angle={80}
+        zone={240}
+        rounding={150}
+        fade={0.2}
+        blur={0.3}
+        momentum={0.35}
+        top
+        bottom
+        tilt={0.5}
+        tumble={0.5}
+        perspective={700}
+        ease={240}
+        smoothing={0.1}
+      >
+        <section className="chocolate-gallery-section">
+          <div className="chocolate-gallery-heading section-wrap" data-reveal>
+            <div>
+              <p className="eyebrow">A CLOSER LOOK AT OUR SWEETS</p>
+              <h2>Little works<br /><em>of sweet art.</em></h2>
+            </div>
+            <p>Every cake and chocolate is finished by hand, so no two orders look exactly alike. Take a closer look at what we make in Meerut.</p>
           </div>
-          <p>Every cake and chocolate is finished by hand, so no two orders look exactly alike. Take a closer look at what we make in Meerut.</p>
-        </div>
-        <div className="chocolate-gallery-grid section-wrap">
-          {sweetGallery.map((item) => (
-            <Link className="chocolate-gallery-card" to="/collections" key={item.title} data-reveal aria-label={`Explore ${item.title}`}>
-              <img src={item.image} alt={item.alt} loading="lazy" />
-              <span className="chocolate-gallery-copy"><small>{item.detail}</small><strong>{item.title}</strong><span className="chocolate-gallery-arrow"><ArrowUpRightIcon /></span></span>
-            </Link>
-          ))}
-        </div>
-      </section>
+          <div className="chocolate-gallery-grid section-wrap">
+            {sweetGallery.map((item) => (
+              <Link className="chocolate-gallery-card" to="/collections" key={item.title} data-reveal aria-label={`Explore ${item.title}`}>
+                <img src={item.image} alt={item.alt} loading="lazy" />
+                <span className="chocolate-gallery-copy"><small>{item.detail}</small><strong>{item.title}</strong><span className="chocolate-gallery-arrow"><ArrowUpRightIcon /></span></span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </Bend>
 
       <section className="moments-section">
         <div className="moments-heading" data-reveal>

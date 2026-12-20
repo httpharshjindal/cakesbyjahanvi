@@ -4,7 +4,6 @@ import "./App.css";
 import "./motion.css";
 import SiteFooter from "./components/SiteFooter";
 import SiteHeader from "./components/SiteHeader";
-import Bend from "./components/Bend";
 import ScrollMotion from "./components/ScrollMotion";
 import { ArrowRightIcon } from "./components/SiteIcons";
 import CollectionsPage from "./pages/CollectionsPage";
@@ -39,7 +38,7 @@ function ScrollToTop() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    document.querySelector("[data-bend-scroll]")?.scrollTo({ top: 0, behavior: "auto" });
+    document.querySelectorAll("[data-bend-scroll]").forEach((el) => el.scrollTo({ top: 0, behavior: "auto" }));
     window.scrollTo({ top: 0, behavior: "auto" });
   }, [pathname]);
 
@@ -60,39 +59,21 @@ function NotFoundPage() {
 function App() {
   return (
     <BrowserRouter>
-      <Bend
-        className="bend-viewport"
-        direction="in"
-        angle={80}
-        zone={240}
-        rounding={150}
-        fade={0.2}
-        blur={0.3}
-        momentum={0.35}
-        top
-        bottom
-        tilt={0.5}
-        tumble={0.5}
-        perspective={700}
-        ease={240}
-        smoothing={0.1}
-      >
-        <div className="site-shell">
-          <ScrollToTop />
-          <RouteMetadata />
-          <ScrollMotion />
-          <SiteHeader />
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/collections" element={<CollectionsPage />} />
-            <Route path="/custom-gifts" element={<CustomGiftsPage />} />
-            <Route path="/premium-chocolate" element={<PremiumChocolatePage />} />
-            <Route path="/corporate-gifting" element={<CorporateGiftingPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-          <SiteFooter />
-        </div>
-      </Bend>
+      <div className="site-shell">
+        <ScrollToTop />
+        <RouteMetadata />
+        <ScrollMotion />
+        <SiteHeader />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/collections" element={<CollectionsPage />} />
+          <Route path="/custom-gifts" element={<CustomGiftsPage />} />
+          <Route path="/premium-chocolate" element={<PremiumChocolatePage />} />
+          <Route path="/corporate-gifting" element={<CorporateGiftingPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+        <SiteFooter />
+      </div>
     </BrowserRouter>
   );
 }
