@@ -38,7 +38,6 @@ function ScrollToTop() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    document.querySelectorAll("[data-bend-scroll]").forEach((el) => el.scrollTo({ top: 0, behavior: "auto" }));
     window.scrollTo({ top: 0, behavior: "auto" });
   }, [pathname]);
 
