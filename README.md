@@ -31,4 +31,4 @@ Brand assets are in `client/public/` with clean, descriptive names such as `bran
 
 ## Deployment
 
-The GitHub Actions workflow builds and deploys the Vite app from `client/`. Configure repository secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` with Cakes by Jahanvi's own Vercel project before enabling deployments.
+The repository is connected to Vercel project `cakesbyjahanvi` with root directory `client`. Pushes to `main` deploy automatically to https://cakesbyjahanvi.vercel.app.
