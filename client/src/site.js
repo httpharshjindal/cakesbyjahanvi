@@ -1,0 +1,178 @@
+export const BRAND_NAME = "Cakes by Jahanvi";
+export const PHONE_DISPLAY = "+91 89791 88685";
+export const PHONE_NUMBER = "918979188685";
+export const LOCATION = "Saraswati Lok, Meerut";
+export const INSTAGRAM_HANDLE = "@cakes_by_jahanvii";
+export const INSTAGRAM_URL = "https://www.instagram.com/cakes_by_jahanvii/";
+export const WHATSAPP_URL = `https://wa.me/${PHONE_NUMBER}`;
+
+export function contactLink(subject = "a cake or chocolate order") {
+  const message = `Hello ${BRAND_NAME}!\n\nI would love to know more about ${subject}. Please share the available options and details.\n\nThank you.`;
+  return `${WHATSAPP_URL}?text=${encodeURIComponent(message)}`;
+}
+
+export const collections = [
+  {
+    id: "celebration-cakes",
+    number: "01",
+    eyebrow: "BAKED FRESH TO ORDER",
+    title: "Celebration cakes",
+    price: "On request",
+    priceLabel: "Pricing",
+    description: "Birthday, anniversary and milestone cakes made fresh for your big day.",
+    image: "/cake-rainbow.jpg",
+    imageAlt: "Pastel rainbow butterfly celebration cake by Cakes by Jahanvi",
+    route: "/collections",
+    enquiry: "a celebration cake",
+  },
+  {
+    id: "custom-theme-cakes",
+    number: "02",
+    eyebrow: "MADE AROUND YOUR IDEA",
+    title: "Custom theme cakes",
+    price: "On request",
+    priceLabel: "Pricing",
+    description: "Photo toppers, favourite themes and personal details made just for you.",
+    image: "/cake-boss-baby.jpg",
+    imageAlt: "Custom Boss Baby theme birthday cake by Cakes by Jahanvi",
+    route: "/custom-gifts",
+    enquiry: "a custom theme cake",
+  },
+  {
+    id: "artisan-chocolates",
+    number: "03",
+    eyebrow: "HAND-FINISHED SWEETS",
+    title: "Artisan chocolates",
+    price: "On request",
+    priceLabel: "Pricing",
+    description: "Hand-painted bonbons and nutty chocolate bites for gifting and hampers.",
+    image: "/chocolate-bonbons.jpg",
+    imageAlt: "Hand-finished artisan chocolate bonbons arranged on a tray",
+    route: "/premium-chocolate",
+    enquiry: "your artisan chocolates",
+  },
+  {
+    id: "festive-bulk-orders",
+    number: "04",
+    eyebrow: "FOR CELEBRATIONS & GIFTING",
+    title: "Festive & bulk orders",
+    price: "On request",
+    priceLabel: "Pricing",
+    description: "Janmashtami specials, corporate gifting and sweet boxes for every occasion.",
+    image: "/cake-krishna-pastel.jpg",
+    imageAlt: "Janmashtami special Krishna cake made by Cakes by Jahanvi",
+    route: "/corporate-gifting",
+    enquiry: "a festive or bulk cake and chocolate order",
+  },
+];
+
+export const galleryItems = [
+  {
+    number: "01",
+    title: "Rainbow butterfly cake",
+    price: "On request",
+    priceLabel: "Pricing",
+    image: "/cake-rainbow.jpg",
+    alt: "Pink pastel rainbow cake decorated with butterflies and macarons",
+    enquiry: "the rainbow butterfly cake",
+  },
+  {
+    number: "02",
+    title: "Boss Baby theme cake",
+    price: "On request",
+    priceLabel: "Pricing",
+    image: "/cake-boss-baby.jpg",
+    alt: "Blue and white Boss Baby birthday cake with a photo topper",
+    enquiry: "a Boss Baby theme cake",
+  },
+  {
+    number: "03",
+    title: "Football vs makeup cake",
+    price: "On request",
+    priceLabel: "Pricing",
+    image: "/cake-football-makeup.jpg",
+    alt: "Football and makeup themed two-sided cake for a birthday",
+    enquiry: "a football and makeup themed cake",
+  },
+  {
+    number: "04",
+    title: "Floral anniversary cake",
+    price: "On request",
+    priceLabel: "Pricing",
+    image: "/cake-anniversary.jpg",
+    alt: "White two-tier 25th anniversary cake with roses and gold accents",
+    enquiry: "a floral anniversary cake",
+  },
+  {
+    number: "05",
+    title: "Money pull-up cake",
+    price: "On request",
+    priceLabel: "Pricing",
+    image: "/cake-money-pull-up.jpg",
+    alt: "White and gold money pull-up birthday cake",
+    enquiry: "a money pull-up birthday cake",
+  },
+  {
+    number: "06",
+    title: "Janmashtami blue Krishna cake",
+    price: "On request",
+    priceLabel: "Pricing",
+    image: "/cake-krishna-blue.jpg",
+    alt: "Blue Janmashtami cake with little Krishna and peacock details",
+    enquiry: "a Janmashtami special cake",
+  },
+  {
+    number: "07",
+    title: "Little Krishna theme cake",
+    price: "On request",
+    priceLabel: "Pricing",
+    image: "/cake-krishna-green.jpg",
+    alt: "Pastel green Krishna theme cake with peacock feather topper",
+    enquiry: "a little Krishna theme cake",
+  },
+  {
+    number: "08",
+    title: "Krishna & friends cake",
+    price: "On request",
+    priceLabel: "Pricing",
+    image: "/cake-krishna-pastel.jpg",
+    alt: "Pastel Janmashtami cake with Krishna, Radha and a cow",
+    enquiry: "a Krishna and friends theme cake",
+  },
+  {
+    number: "09",
+    title: "Krishna with cow cake",
+    price: "On request",
+    priceLabel: "Pricing",
+    image: "/cake-krishna-cow.jpg",
+    alt: "Blue and green Janmashtami cake with little Krishna and a cow",
+    enquiry: "a Krishna with cow cake",
+  },
+  {
+    number: "10",
+    title: "Hand-painted bonbons",
+    price: "On request",
+    priceLabel: "Pricing",
+    image: "/chocolate-bonbons.jpg",
+    alt: "Hand-painted artisan bonbons in pastel colours",
+    enquiry: "hand-painted chocolate bonbons",
+  },
+  {
+    number: "11",
+    title: "Hazelnut crunch chocolates",
+    price: "On request",
+    priceLabel: "Pricing",
+    image: "/chocolate-hazelnut-bites.jpg",
+    alt: "Handmade hazelnut crunch chocolate bites",
+    enquiry: "hazelnut crunch chocolates",
+  },
+  {
+    number: "12",
+    title: "Pistachio chocolates",
+    price: "On request",
+    priceLabel: "Pricing",
+    image: "/chocolate-pistachio-bites.jpg",
+    alt: "Hand-finished pistachio chocolates in green and purple",
+    enquiry: "pistachio chocolates",
+  },
+];

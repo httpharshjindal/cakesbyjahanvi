@@ -1,0 +1,86 @@
+.bend-viewport {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.bend-viewport > .bend-scroll-content,
+.bend-viewport > canvas > .bend-scroll-content {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.bend-scroll-content::-webkit-scrollbar { display: none; }
+
+.has-scroll-motion [data-reveal] {
+  opacity: 0;
+  translate: 0 18px;
+  transition: opacity .65s cubic-bezier(.2, .7, .2, 1), translate .65s cubic-bezier(.2, .7, .2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.has-scroll-motion [data-reveal].is-in-view {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.hero-video,
+.craft-image-wrap video {
+  animation: sweet-film-drift 24s ease-in-out infinite alternate;
+}
+
+.hero-stamp {
+  animation: sweet-stamp-float 6s ease-in-out infinite alternate;
+}
+
+.contact-orbit-sparkle {
+  animation: sweet-sparkle 3.4s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+
+.moment-card {
+  transition: background-size .7s cubic-bezier(.2, .7, .2, 1);
+}
+
+@keyframes sweet-film-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.045); }
+}
+
+@keyframes sweet-stamp-float {
+  from { transform: rotate(10deg) translateY(0); }
+  to { transform: rotate(10deg) translateY(-5px); }
+}
+
+@keyframes sweet-sparkle {
+  from { opacity: .72; transform: rotate(-8deg) scale(.92); }
+  to { opacity: 1; transform: rotate(8deg) scale(1.08); }
+}
+
+@media (hover: hover) {
+  .collection-card { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+  .collection-card:hover { transform: translateY(-4px); }
+  .moment-card:hover { background-size: 108%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .has-scroll-motion [data-reveal] {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+
+  .hero-video,
+  .craft-image-wrap video,
+  .hero-stamp,
+  .contact-orbit-sparkle {
+    animation: none;
+  }
+
+  .moment-card { transition: none; }
+  .collection-card:hover { transform: none; }
+}
