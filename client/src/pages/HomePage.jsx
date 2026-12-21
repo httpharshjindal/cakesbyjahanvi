@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import CollectionCard from "../components/CollectionCard";
+import ChocolateExperience from "../components/chocolate-experience/ChocolateExperience";
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
@@ -133,6 +134,12 @@ function HomePage() {
           ))}
         </div>
       </section>
+
+      <ChocolateExperience
+        brand="cakes"
+        brandName="Cakes by Jahanvi"
+        brandMarkSrc="/brand-logo.jpg"
+      />
 
       <section className="moments-section">
         <div className="moments-heading" data-reveal>
