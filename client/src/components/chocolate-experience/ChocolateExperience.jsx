@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -13,7 +13,6 @@ import { useChocolateBox } from "../../hooks/useChocolateBox";
 import ChocolateStorefront from "./ChocolateStorefront";
 import ChocolateSelector from "./ChocolateSelector";
 import ChocolateBox from "./ChocolateBox";
-import AddToBoxToast from "./AddToBoxToast";
 import CheckoutModal from "./CheckoutModal";
 import "./chocolate-experience.css";
 
@@ -31,19 +30,17 @@ function ChocolateExperience({
     removeChocolate,
     replaceChocolate,
     clearBox,
+    fillRandom,
     selectedCount,
     subtotalCents,
     isFull,
   } = useChocolateBox();
 
   const [activeProductId, setActiveProductId] = useState(null);
-  const [toast, setToast] = useState(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [modalMode, setModalMode] = useState("checkout");
   const [order, setOrder] = useState(null);
 
-  const toastTimer = useRef(null);
-  const toastId = useRef(0);
   const lastDragEnd = useRef(0);
 
   const sensors = useSensors(
@@ -52,36 +49,20 @@ function ChocolateExperience({
 
   const activeProduct = activeProductId ? chocolatesById.get(activeProductId) : null;
 
-  const notify = useCallback((message, tone = "success") => {
-    window.clearTimeout(toastTimer.current);
-    setToast({ id: ++toastId.current, message, tone });
-    toastTimer.current = window.setTimeout(() => setToast(null), 2900);
-  }, []);
-
-  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
   const addToNextEmpty = useCallback(
     (product) => {
-      const result = addChocolate(product.id);
-      if (result.ok) {
-        notify(`${product.name} added to your box.`);
-      }
+      addChocolate(product.id);
     },
-    [addChocolate, notify]
+    [addChocolate]
   );
 
   const handleCapacityChange = useCallback(
     (nextCapacity) => {
       if (nextCapacity === capacity) return;
-      const dropped = setCapacity(nextCapacity);
-      if (dropped > 0) {
-        notify(
-          `${dropped} chocolate${dropped > 1 ? "s" : ""} removed to fit a ${nextCapacity}-piece box.`,
-          "neutral"
-        );
-      }
+      setCapacity(nextCapacity);
     },
-    [capacity, notify, setCapacity]
+    [capacity, setCapacity]
   );
 
   const handleProductClick = useCallback(
@@ -100,29 +81,26 @@ function ChocolateExperience({
 
   const handleDragEnd = useCallback(
     (event) => {
-      const productId = event.active.data.current?.productId;
-      const overId = event.over?.id;
       lastDragEnd.current = Date.now();
       setActiveProductId(null);
 
-      if (!productId || overId == null) return;
-      const slotId = Number(String(overId).replace("slot-", ""));
-      const slot = slots.find((entry) => entry.slotId === slotId);
-      if (!slot) return;
+      const { active, over } = event;
+      if (!over) return;
 
-      if (slot.product) {
-        const result = replaceChocolate(slotId, productId);
-        if (result.ok) {
-          notify(
-            `${result.product.name} replaced ${slot.product.name} in your box.`
-          );
+      const productId = active.data.current?.productId;
+      if (!productId) return;
+
+      const overData = over.data.current;
+      if (overData?.type === "slot") {
+        const slotId = overData.slotId;
+        if (overData.occupied) {
+          replaceChocolate(slotId, productId);
+        } else {
+          addChocolate(productId, slotId);
         }
-      } else {
-        const result = addChocolate(productId, slotId);
-        if (result.ok) notify(`${result.product.name} added to your box.`);
       }
     },
-    [addChocolate, notify, replaceChocolate, slots]
+    [addChocolate, replaceChocolate]
   );
 
   const handleDragCancel = useCallback(() => {
@@ -132,26 +110,27 @@ function ChocolateExperience({
 
   const handleRemove = useCallback(
     (slot) => {
-      const result = removeChocolate(slot.slotId);
-      if (result.ok) notify(`${result.product.name} removed from your box.`, "neutral");
+      removeChocolate(slot.slotId);
     },
-    [notify, removeChocolate]
+    [removeChocolate]
   );
 
   const handleClear = useCallback(() => {
     if (selectedCount === 0) return;
     clearBox();
-    notify("Your box is empty. Start picking favourites.", "neutral");
-  }, [clearBox, notify, selectedCount]);
+  }, [clearBox, selectedCount]);
+
+  const handleFillRandom = useCallback(() => {
+    if (isFull) return;
+    fillRandom();
+  }, [fillRandom, isFull]);
 
   const openCheckout = useCallback(() => {
-    if (selectedCount === 0) {
-      notify("Your box is empty! Add a chocolate first.", "warn");
-      return;
-    }
+    if (!isFull) return;
     setModalMode("checkout");
+    setOrder(null);
     setCheckoutOpen(true);
-  }, [notify, selectedCount]);
+  }, [isFull]);
 
   const closeCheckout = useCallback(() => {
     setCheckoutOpen(false);
@@ -204,18 +183,31 @@ function ChocolateExperience({
 
               <div className="ce-box-col">
                 <div className="ce-capacity" role="group" aria-label="Choose box size">
-                  <span className="ce-capacity-label">BOX SIZE</span>
-                  {BOX_SIZES.map((size) => (
+                  <div className="ce-capacity-head">
+                    <span className="ce-capacity-label">CHOOSE YOUR BOX</span>
                     <button
-                      key={size}
                       type="button"
-                      className={`ce-capacity-btn${capacity === size ? " is-active" : ""}`}
-                      onClick={() => handleCapacityChange(size)}
-                      aria-pressed={capacity === size}
+                      className="ce-random-btn"
+                      onClick={handleFillRandom}
+                      disabled={isFull}
                     >
-                      {size}
+                      FILL RANDOM
                     </button>
-                  ))}
+                  </div>
+                  <div className="ce-capacity-options">
+                    {BOX_SIZES.map((size) => (
+                      <button
+                        key={size}
+                        type="button"
+                        className={`ce-capacity-btn${capacity === size ? " is-active" : ""}`}
+                        onClick={() => handleCapacityChange(size)}
+                        aria-pressed={capacity === size}
+                      >
+                        <span className="ce-capacity-num">{size}</span>
+                        <span className="ce-capacity-unit">Chocolates</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 <ChocolateBox
@@ -235,7 +227,7 @@ function ChocolateExperience({
                     type="button"
                     className="ce-cta ce-cta-primary"
                     onClick={openCheckout}
-                    disabled={selectedCount === 0}
+                    disabled={!isFull}
                   >
                     CHECKOUT
                   </button>
@@ -256,8 +248,6 @@ function ChocolateExperience({
               </div>
             </div>
           </div>
-
-          <AddToBoxToast toast={toast} />
         </section>
 
         <AnimatePresence>

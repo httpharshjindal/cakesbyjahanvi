@@ -14,7 +14,7 @@ export function formatMoney(paise) {
 }
 
 export const BOX_CAPACITY = 6;
-export const BOX_SIZES = [6, 8, 10, 12, 15, 20];
+export const BOX_SIZES = [6, 8, 12];
 
 export const chocolates = [
   {

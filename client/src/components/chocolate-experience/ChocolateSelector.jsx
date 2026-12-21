@@ -82,10 +82,13 @@ function ChocolateSelector({ onAdd }) {
     if (!strip || recentering.current) return;
     const setWidth = strip.scrollWidth / STRIP_COPIES;
     if (setWidth <= 0) return;
-    if (strip.scrollLeft < setWidth * 0.5 || strip.scrollLeft > setWidth * 1.5) {
+    if (strip.scrollLeft < setWidth * 0.35 || strip.scrollLeft > setWidth * 1.65) {
       recentering.current = true;
-      const shift = strip.scrollLeft < setWidth * 0.5 ? setWidth : -setWidth;
+      const prev = strip.style.scrollBehavior;
+      strip.style.scrollBehavior = "auto";
+      const shift = strip.scrollLeft < setWidth * 0.35 ? setWidth : -setWidth;
       strip.scrollLeft += shift;
+      strip.style.scrollBehavior = prev;
       window.requestAnimationFrame(() => {
         recentering.current = false;
       });
@@ -129,8 +132,10 @@ function ChocolateSelector({ onAdd }) {
     const dy = touch.clientY - start.y;
     if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
     swipedAt.current = Date.now();
-    if (dx < 0) next();
-    else prev();
+    setIndex((current) => {
+      if (dx < 0) return (current + 1) % total;
+      return (current - 1 + total) % total;
+    });
   };
 
   const prevProduct = chocolates[(index - 1 + total) % total];

@@ -3734,3 +3734,252 @@
   max-width: 100%;
   max-height: 100%;
 }
+
+/* Box rebuild: stable grid, no JS measurement, no oversized first paint ----- */
+
+.ce-box-col .ce-slots {
+  display: grid !important;
+  grid-template-columns: repeat(var(--ce-box-cols, 3), minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(var(--ce-box-rows, 2), minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  width: 100%;
+  aspect-ratio: 1.48;
+  align-items: stretch;
+  justify-items: stretch;
+}
+
+.ce-box-col .ce-slot {
+  position: relative;
+  display: grid !important;
+  place-items: center;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1 / 1;
+  justify-self: center;
+  align-self: center;
+  container-type: normal !important;
+  overflow: visible;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 4%, rgba(35, 18, 12, .2) 0%, rgba(35, 18, 12, 0) 68%),
+    linear-gradient(180deg, var(--ce-slot-deep) 0%, var(--ce-slot) 100%) !important;
+  box-shadow:
+    inset 0 6px 10px rgba(35, 18, 12, .44),
+    inset 0 -2px 4px rgba(255, 255, 255, .55),
+    0 1px 0 rgba(255, 255, 255, .7) !important;
+}
+
+.ce-box-col .ce-slot::before {
+  display: none !important;
+  content: none !important;
+}
+
+.ce-box-col .ce-slot-cup {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: inset 0 0 0 1px rgba(40, 20, 12, .07);
+}
+
+.ce-box-col .ce-slot-choc-wrap {
+  width: 84%;
+  height: 84%;
+}
+
+.ce-box-col .ce-slot-number {
+  bottom: 10%;
+}
+
+.ce-box-col .ce-slot-remove {
+  top: 8% !important;
+  right: 8% !important;
+  bottom: 8% !important;
+  left: 8% !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+.ce-box-col .ce-slot.is-over {
+  transform: scale(1.03);
+}
+
+.ce-experience.is-dragging .ce-box-col .ce-slot.is-empty::after {
+  inset: 6px !important;
+  top: auto !important;
+  left: auto !important;
+  width: auto !important;
+  height: auto !important;
+  transform: none !important;
+}
+
+/* Keep circles fully visible inside each grid cell -------------------------- */
+.ce-box-col .ce-slots {
+  padding: 2px;
+}
+.ce-box-col .ce-slot {
+  width: min(100%, 100cqh) !important;
+  height: min(100%, 100cqh) !important;
+}
+
+/* Final stable box sizing (container-query, no JS, no first-paint jump) ----- */
+.ce-box-col .ce-slots {
+  container-type: size;
+  display: grid !important;
+  grid-template-columns: repeat(var(--ce-box-cols, 3), minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(var(--ce-box-rows, 2), minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  width: 100%;
+  aspect-ratio: 1.48;
+  padding: 4px;
+  align-items: center;
+  justify-items: center;
+  overflow: visible;
+}
+
+.ce-box-col .ce-slot {
+  --_slot: min(
+    calc((100cqw - ((var(--ce-box-cols, 3) - 1) * 10px) - 8px) / var(--ce-box-cols, 3)),
+    calc((100cqh - ((var(--ce-box-rows, 2) - 1) * 10px) - 8px) / var(--ce-box-rows, 2))
+  );
+  width: var(--_slot) !important;
+  height: var(--_slot) !important;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1 / 1;
+  align-self: center;
+  justify-self: center;
+}
+
+/* Final corrective override: prevent first-paint oversize circles ----------- */
+.ce-box-col .ce-slots {
+  display: grid !important;
+  grid-template-columns: repeat(var(--ce-box-cols, 3), minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(var(--ce-box-rows, 2), minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  width: 100% !important;
+  aspect-ratio: 1.48 !important;
+  padding: 4px !important;
+  align-items: center !important;
+  justify-items: center !important;
+  container-type: size !important;
+  overflow: visible !important;
+}
+
+.ce-box-col .ce-slot {
+  --_slot: min(
+    calc((100cqw - ((var(--ce-box-cols, 3) - 1) * 10px) - 8px) / var(--ce-box-cols, 3)),
+    calc((100cqh - ((var(--ce-box-rows, 2) - 1) * 10px) - 8px) / var(--ce-box-rows, 2))
+  );
+  flex: 0 0 auto !important;
+  width: var(--_slot) !important;
+  height: var(--_slot) !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 50% !important;
+  display: grid !important;
+  place-items: center !important;
+  align-self: center !important;
+  justify-self: center !important;
+  overflow: visible !important;
+}
+
+.ce-experience.is-dragging .ce-box-col .ce-slot.is-empty {
+  transform: scale(1.03);
+}
+
+.ce-box-col .ce-slot.is-over {
+  transform: scale(1.06) !important;
+}
+
+/* Box size selector: cards --------------------------------------------------- */
+.ce-capacity {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  margin: 0 auto 6px;
+}
+
+.ce-capacity-label {
+  margin: 0;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .24em;
+  opacity: .82;
+}
+
+.ce-capacity-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 320px);
+}
+
+.ce-capacity-btn {
+  display: grid;
+  gap: 4px;
+  place-items: center;
+  min-width: 0;
+  min-height: 58px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--ce-counter-ink) 24%, transparent);
+  background: color-mix(in srgb, var(--ce-counter-ink) 6%, transparent);
+  color: var(--ce-counter-ink);
+}
+
+.ce-capacity-num {
+  font: 600 20px/1 var(--ce-display);
+  letter-spacing: -.03em;
+}
+
+.ce-capacity-unit {
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  opacity: .72;
+}
+
+.ce-capacity-btn.is-active {
+  background: var(--ce-accent);
+  border-color: var(--ce-accent);
+  color: #fff;
+  box-shadow: 0 10px 18px -10px rgba(0,0,0,.45);
+}
+
+.ce-capacity-btn.is-active .ce-capacity-unit { opacity: .9; }
+
+/* Tighten box-to-selector spacing ------------------------------------------ */
+.ce-box-col { gap: 10px !important; padding-top: 0 !important; }
+.ce-capacity { margin-bottom: 0 !important; }
+.ce-box-col .ce-gift-box { margin-top: 0 !important; }
+
+/* Fill-random placed with box-size selector -------------------------------- */
+.ce-capacity-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(100%, 320px);
+}
+.ce-random-btn {
+  border: 1px solid color-mix(in srgb, var(--ce-counter-ink) 35%, transparent);
+  background: transparent;
+  color: var(--ce-counter-ink);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  padding: 7px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.ce-random-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--ce-counter-ink) 10%, transparent); }
+.ce-random-btn:disabled { opacity: .45; cursor: not-allowed; }

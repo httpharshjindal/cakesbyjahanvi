@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import { BOX_CAPACITY, BOX_SIZES, chocolatesById } from "../data/chocolates";
+import { BOX_CAPACITY, BOX_SIZES, chocolates, chocolatesById } from "../data/chocolates";
+
+const MAX_CAPACITY = Math.max(...BOX_SIZES);
 
 function createEmptySlots(capacity) {
   return Array.from({ length: capacity }, (_, index) => ({
@@ -11,38 +13,19 @@ function createEmptySlots(capacity) {
 
 export function useChocolateBox(initialCapacity = BOX_CAPACITY) {
   const [capacity, setCapacityState] = useState(initialCapacity);
-  const [slots, setSlots] = useState(() => createEmptySlots(initialCapacity));
-  const slotsRef = useRef(slots);
+  const masterRef = useRef(createEmptySlots(MAX_CAPACITY));
+  const [slots, setSlots] = useState(() => createEmptySlots(MAX_CAPACITY).slice(0, initialCapacity));
   const placedCounter = useRef(0);
-
-  const commit = useCallback((nextSlots) => {
-    slotsRef.current = nextSlots;
-    setSlots(nextSlots);
-  }, []);
 
   const setCapacity = useCallback(
     (nextCapacity) => {
       if (!BOX_SIZES.includes(nextCapacity)) return 0;
-      const current = slotsRef.current;
-      if (nextCapacity === current.length) return 0;
-
-      const filled = current.filter((slot) => slot.product);
-      const kept = filled.slice(0, nextCapacity);
-      const dropped = filled.length - kept.length;
-
-      const nextSlots = Array.from({ length: nextCapacity }, (_, index) => {
-        const existing = kept[index];
-        if (existing) {
-          return { ...existing, slotId: index + 1 };
-        }
-        return { slotId: index + 1, product: null, uid: null };
-      });
-
+      if (nextCapacity === capacity) return 0;
       setCapacityState(nextCapacity);
-      commit(nextSlots);
-      return dropped;
+      setSlots(masterRef.current.slice(0, nextCapacity));
+      return 0;
     },
-    [commit]
+    [capacity]
   );
 
   const addChocolate = useCallback(
@@ -50,7 +33,7 @@ export function useChocolateBox(initialCapacity = BOX_CAPACITY) {
       const product = chocolatesById.get(productId);
       if (!product) return { ok: false, reason: "unknown" };
 
-      const current = slotsRef.current;
+      const current = masterRef.current.slice(0, capacity);
       let slotId = targetSlotId;
 
       if (slotId != null) {
@@ -64,30 +47,29 @@ export function useChocolateBox(initialCapacity = BOX_CAPACITY) {
       }
 
       const uid = `placed-${++placedCounter.current}`;
-      commit(
-        current.map((slot) =>
-          slot.slotId === slotId ? { ...slot, product, uid } : slot
-        )
+      const nextMaster = masterRef.current.map((slot) =>
+        slot.slotId === slotId ? { ...slot, product, uid } : slot
       );
+      masterRef.current = nextMaster;
+      setSlots(nextMaster.slice(0, capacity));
       return { ok: true, slotId, product };
     },
-    [commit]
+    [capacity]
   );
 
   const removeChocolate = useCallback(
     (slotId) => {
-      const current = slotsRef.current;
-      const target = current.find((slot) => slot.slotId === slotId);
-      if (!target || !target.product) return { ok: false, reason: "empty" };
+      const current = masterRef.current.find((slot) => slot.slotId === slotId);
+      if (!current || !current.product) return { ok: false, reason: "empty" };
 
-      commit(
-        current.map((slot) =>
-          slot.slotId === slotId ? { ...slot, product: null, uid: null } : slot
-        )
+      const nextMaster = masterRef.current.map((slot) =>
+        slot.slotId === slotId ? { ...slot, product: null, uid: null } : slot
       );
-      return { ok: true, slotId, product: target.product };
+      masterRef.current = nextMaster;
+      setSlots(nextMaster.slice(0, capacity));
+      return { ok: true, slotId, product: current.product };
     },
-    [commit]
+    [capacity]
   );
 
   const replaceChocolate = useCallback(
@@ -95,25 +77,38 @@ export function useChocolateBox(initialCapacity = BOX_CAPACITY) {
       const product = chocolatesById.get(productId);
       if (!product) return { ok: false, reason: "unknown" };
 
-      const current = slotsRef.current;
-      const target = current.find((slot) => slot.slotId === slotId);
-      if (!target) return { ok: false, reason: "invalid-slot" };
+      const target = masterRef.current.find((slot) => slot.slotId === slotId);
+      if (!target || slotId > capacity) return { ok: false, reason: "invalid-slot" };
 
       const previousProduct = target.product;
       const uid = `placed-${++placedCounter.current}`;
-      commit(
-        current.map((slot) =>
-          slot.slotId === slotId ? { ...slot, product, uid } : slot
-        )
+      const nextMaster = masterRef.current.map((slot) =>
+        slot.slotId === slotId ? { ...slot, product, uid } : slot
       );
+      masterRef.current = nextMaster;
+      setSlots(nextMaster.slice(0, capacity));
       return { ok: true, slotId, product, previousProduct };
     },
-    [commit]
+    [capacity]
   );
 
   const clearBox = useCallback(() => {
-    commit(createEmptySlots(slotsRef.current.length));
-  }, [commit]);
+    const nextMaster = masterRef.current.map((slot) =>
+      slot.slotId <= capacity ? { ...slot, product: null, uid: null } : slot
+    );
+    masterRef.current = nextMaster;
+    setSlots(nextMaster.slice(0, capacity));
+  }, [capacity]);
+
+  const fillRandom = useCallback(() => {
+    const nextMaster = masterRef.current.map((slot) => {
+      if (slot.slotId > capacity || slot.product) return slot;
+      const product = chocolates[Math.floor(Math.random() * chocolates.length)];
+      return { ...slot, product, uid: `placed-${++placedCounter.current}` };
+    });
+    masterRef.current = nextMaster;
+    setSlots(nextMaster.slice(0, capacity));
+  }, [capacity]);
 
   const selectedProducts = useMemo(
     () => slots.filter((slot) => slot.product).map((slot) => slot.product),
@@ -134,6 +129,7 @@ export function useChocolateBox(initialCapacity = BOX_CAPACITY) {
     removeChocolate,
     replaceChocolate,
     clearBox,
+    fillRandom,
     selectedCount,
     subtotalCents,
     subtotal: subtotalCents / 100,
